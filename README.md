@@ -25,6 +25,7 @@ docker build -t google-news-resolver .
 docker run -d \
   --name google-news-resolver \
   --restart unless-stopped \
+  --memory=2g \
   -p 8080:8080 \
   -e API_KEY="change-this-secret" \
   google-news-resolver
@@ -125,3 +126,33 @@ python -m py_compile resolver.py server.py
 - ถ้าเริ่มเจอ 429 อย่าเพิ่ม concurrency ให้ลด `DECODE_WORKERS` และเพิ่ม `GOOGLE_REQUEST_DELAY_SECONDS`
 
 ดูที่มาของวิธี decode และ license notice ได้ใน `THIRD_PARTY_NOTICES.md`
+
+## Web Scrape: `POST /v1/scrape`
+
+ทุก setting ส่งมาใน body (มีค่า default ทุกตัว ยกเว้น `url`/`urls`)
+
+```json
+{
+  "urls": ["https://example.com"],
+  "max_depth": 1,
+  "max_pages": 10,
+  "same_domain": true,
+  "include_patterns": ["/news/"],
+  "exclude_patterns": ["\.pdf$"],
+  "delay_seconds": 0.5,
+  "timeout": 15,
+  "max_chars": 20000,
+  "include_links": false,
+  "headers": {"Accept-Language": "th"}
+}
+```
+
+| field | default | max |
+|---|---|---|
+| `max_depth` | 0 (เฉพาะหน้าที่ส่งมา) | 5 |
+| `max_pages` | 10 | 200 |
+| `timeout` (วินาที) | 15 | 60 |
+| `max_chars` ต่อหน้า | 20000 | 200000 |
+| `delay_seconds` | 0.5 | 10 |
+
+Response แต่ละ item มี `url`, `final_url`, `depth`, `status`, `title`, `text`, `truncated` (และ `links` ถ้าเปิด `include_links`). บล็อก URL ที่ชี้ไป IP ภายใน/private (กัน SSRF) และดึงเฉพาะหน้า HTML

@@ -5,11 +5,13 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import re
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from resolver import GoogleNewsResolver, ResolverError
+from scraper import scrape
 
 
 HOST = os.getenv("HOST", "0.0.0.0")
@@ -100,8 +102,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(HTTPStatus.OK, result)
                 return
 
+            if path == "/v1/scrape":
+                self._json(HTTPStatus.OK, scrape(payload))
+                return
+
             self._json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
-        except (ResolverError, TypeError, ValueError) as exc:
+        except (re.error, ResolverError, TypeError, ValueError) as exc:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except Exception:
             self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Internal server error"})

@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
 WORKDIR /app
-COPY resolver.py server.py ./
+COPY resolver.py scraper.py server.py ./
 
 ENV HOST=0.0.0.0 \
     PORT=8080 \
